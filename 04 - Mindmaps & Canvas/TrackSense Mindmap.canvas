@@ -1,0 +1,125 @@
+{
+	"nodes": [
+		{
+			"id": "root",
+			"x": 0,
+			"y": 0,
+			"width": 340,
+			"height": 120,
+			"type": "text",
+			"text": "# TrackSense System\n**IoT-Based Road Hazard Detection & Mapping System**\n*Accelerometer-Gyroscope Signal Processing*",
+			"color": "1"
+		},
+		{
+			"id": "hw",
+			"x": -520,
+			"y": -280,
+			"width": 360,
+			"height": 260,
+			"type": "text",
+			"text": "## 1. Hardware Embedded System\n- **Microcontroller:** ESP32 (Dual-core 240MHz)\n- **IMU Sensor:** MPU6050 (3-axis Accel + Gyro)\n- **GPS Module:** NEO-6M / NEO-8M\n- **Cellular Modem:** SIM7600 LTE Cat-4\n- **Power System:** 12V-to-5V Buck Converter + 18650 UPS\n\n[[Hardware Architecture & Wiring]]",
+			"color": "2"
+		},
+		{
+			"id": "dsp",
+			"x": 160,
+			"y": -280,
+			"width": 380,
+			"height": 260,
+			"type": "text",
+			"text": "## 2. Firmware & Signal Processing\n- **Noise Reduction:** High-Pass Filter (0.5Hz) & LPF (20Hz)\n- **Orientation:** Complementary/Kalman Filter (Pitch & Roll)\n- **Dynamic Speed Scaling:** $T(v) = T_{base} \\cdot \\sqrt{v / v_{ref}}$\n- **Hazard Cross-Validation:** Peak Z-accel vs Gyro Tilt\n\n[[Signal Processing & Filtering Methods]]",
+			"color": "3"
+		},
+		{
+			"id": "backend",
+			"x": -520,
+			"y": 140,
+			"width": 360,
+			"height": 240,
+			"type": "text",
+			"text": "## 3. Cloud Backend Infrastructure\n- **Stack:** Ruby on Rails (REST API) + Docker\n- **Spatial Database:** PostgreSQL + PostGIS\n- **DBSCAN Clustering:** Merges duplicate reports within 3 meters\n- **Confidence Rating:** Auto-increments with multiple vehicle hits\n\n[[Cloud Backend & GIS Dashboard]]",
+			"color": "4"
+		},
+		{
+			"id": "dashboard",
+			"x": 160,
+			"y": 140,
+			"width": 380,
+			"height": 240,
+			"type": "text",
+			"text": "## 4. Web GIS Dashboard\n- **Map Engine:** Leaflet.js / OpenStreetMap\n- **Visual Markers:** Color-coded severity pins\n- **LGU Management:** Maintenance workflow status tracking\n- **Reports:** Automated CSV/PDF export for municipal repairs\n\n[[Cloud Backend & GIS Dashboard]]",
+			"color": "5"
+		},
+		{
+			"id": "eval",
+			"x": -180,
+			"y": 440,
+			"width": 360,
+			"height": 180,
+			"type": "text",
+			"text": "## 5. Evaluation & Testing Metrics\n- **Precision, Recall, F1-Score** against Ground Truth\n- **False-Positive Reduction** (Speed bumps vs Potholes)\n- **End-to-End Latency** (< 5 seconds via LTE)\n\n[[Testing & Validation Metrics]]",
+			"color": "6"
+		}
+	],
+	"edges": [
+		{
+			"id": "e1",
+			"fromNode": "root",
+			"fromSide": "left",
+			"toNode": "hw",
+			"toSide": "right"
+		},
+		{
+			"id": "e2",
+			"fromNode": "root",
+			"fromSide": "right",
+			"toNode": "dsp",
+			"toSide": "left"
+		},
+		{
+			"id": "e3",
+			"fromNode": "root",
+			"fromSide": "bottom",
+			"toNode": "backend",
+			"toSide": "top"
+		},
+		{
+			"id": "e4",
+			"fromNode": "root",
+			"fromSide": "bottom",
+			"toNode": "dashboard",
+			"toSide": "top"
+		},
+		{
+			"id": "e5",
+			"fromNode": "root",
+			"fromSide": "bottom",
+			"toNode": "eval",
+			"toSide": "top"
+		},
+		{
+			"id": "e6",
+			"fromNode": "hw",
+			"fromSide": "right",
+			"toNode": "dsp",
+			"toSide": "left",
+			"label": "Raw Telemetry (100Hz)"
+		},
+		{
+			"id": "e7",
+			"fromNode": "dsp",
+			"fromSide": "bottom",
+			"toNode": "backend",
+			"toSide": "top",
+			"label": "Cellular MQTT/HTTP Payload"
+		},
+		{
+			"id": "e8",
+			"fromNode": "backend",
+			"fromSide": "right",
+			"toNode": "dashboard",
+			"toSide": "left",
+			"label": "Spatial PostGIS Queries"
+		}
+	]
+}
