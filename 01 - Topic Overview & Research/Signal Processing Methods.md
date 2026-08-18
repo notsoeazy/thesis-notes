@@ -72,7 +72,16 @@ flowchart TD
 
 ---
 
-## 5. Related Notes
+## 5. Literature Benchmark & Empirical Performance
+
+As demonstrated by [[Bulut 2025 - Lightweight IMU Pipeline for Road Hazard Detection]], relying solely on scalar acceleration magnitude $a(t) = \sqrt{x^2+y^2+z^2}$ results in a **50% classification bottleneck** between bumps and potholes because scalarization discards directional polarity.
+
+TrackSense solves this by preserving signed $a_{z, true}$ and integrating Gyroscope pitch/roll rates, enabling high-precision differentiation between initial tire drops (potholes) and initial tire rises (bumps).
+
+---
+
+## 6. Related Notes
+- [[Bulut 2025 - Lightweight IMU Pipeline for Road Hazard Detection]]
 - [[TrackSense System Overview]]
 - [[Road Hazard Classification Criteria]]
 - [[Firmware Design & FreeRTOS Logic]]

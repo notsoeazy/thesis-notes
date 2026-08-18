@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "01 - Topic Overview & Research/TrackSense System Overview.md",
+                "file": "06 - Drafts/Chapter_2_Theoretical_Background_and_Literature_Review.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "TrackSense System Overview"
+              "title": "Chapter_2_Theoretical_Background_and_Literature_Review"
             }
           }
         ]
@@ -190,10 +190,22 @@
   },
   "active": "26d6d04376008958",
   "lastOpenFiles": [
-    "01 - Topic Overview & Research/Signal Processing Methods.md",
-    "01 - Topic Overview & Research/Road Hazard Classification Criteria.md",
-    "00 - Meta/Templates/Algorithm & Filter Template.md",
+    "06 - Drafts/Thesis Scope & Novelty Strategy (Senior Project).md",
+    "06 - Drafts/Senior Project Implementation & Evaluation Plan.md",
+    "06 - Drafts/Crowdsourced Spatial Validation Engine.md",
+    "06 - Drafts/Literature Review Summary & Paper Compendium.md",
     "Thesis Topics.md",
+    "TrackSense_Research_Overview_Strategy.md",
+    "06 - Drafts/Server-Side ML Hazard Classification Architecture.md",
+    "06 - Drafts",
+    "TrackSense_General_Overview.md",
+    "05 - Research Papers/Literature Reviews/Bulut 2025 - Lightweight IMU Pipeline for Road Hazard Detection.md",
+    "04 - Mindmaps & Canvas/TrackSense Mindmap.canvas",
+    "01 - Topic Overview & Research/Road Hazard Classification Criteria.md",
+    "00 - Meta/Dashboard & Index.md",
+    "01 - Topic Overview & Research/TrackSense System Overview.md",
+    "01 - Topic Overview & Research/Signal Processing Methods.md",
+    "00 - Meta/Templates/Algorithm & Filter Template.md",
     "05 - Research Papers/Research Paper Index.md",
     "02 - System Architecture/Cloud Backend & GIS Dashboard.md",
     "05 - Research Papers/Literature Reviews",
@@ -204,12 +216,9 @@
     "02 - System Architecture/Firmware Design & FreeRTOS Logic.md",
     "03 - Implementation & Evaluation/Testing & Validation Metrics.md",
     "03 - Implementation & Evaluation/Phase Roadmap & Methodology.md",
-    "01 - Topic Overview & Research/TrackSense System Overview.md",
     "00 - Meta/Templates/Thesis Note Template.md",
     "00 - Meta/Templates/Hardware Component Template.md",
     "Untitled.md",
-    "04 - Mindmaps & Canvas/TrackSense Visual Mindmap.md",
-    "04 - Mindmaps & Canvas/TrackSense Mindmap.canvas",
-    "00 - Meta/Dashboard & Index.md"
+    "04 - Mindmaps & Canvas/TrackSense Visual Mindmap.md"
   ]
 }

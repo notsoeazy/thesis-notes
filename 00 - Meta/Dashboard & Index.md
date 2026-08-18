@@ -35,6 +35,13 @@ Welcome to the **TrackSense Memory Vault**. This vault serves as the centralized
 ### 5. Research Papers & Literature Repository
 - [[Research Paper Index]] — Central repository index for uploaded PDFs and literature review summary notes.
 
+### 6. Senior Project Drafts & Refined Strategy
+- [[Thesis Scope & Novelty Strategy (Senior Project)]] — Core academic contribution, scope refinement, and defense positioning.
+- [[Literature Review Summary & Paper Compendium]] — Comprehensive compendium of foundational (2008) and modern (2020–2025) papers.
+- [[Server-Side ML Hazard Classification Architecture]] — 4-Class classification, 7 time-domain features, and scikit-learn training.
+- [[Crowdsourced Spatial Validation Engine]] — Radius consensus, 3-tier lifecycle state machine, and centroid smoothing.
+- [[Senior Project Implementation & Evaluation Plan]] — Roadmap and 3 core thesis experiments (Confusion matrix, false-alarm reduction, latency).
+
 ---
 
 ## System Tags
