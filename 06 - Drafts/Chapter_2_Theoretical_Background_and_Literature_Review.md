@@ -1,7 +1,7 @@
 ---
 title: "Chapter 2: Theoretical Background and Related Literature Review"
 authors: ["TrackSense Research Team"]
-date: 2026-08-18
+date: 2026-08-19
 tags:
   - thesis/chapter-2
   - theoretical-background
@@ -10,6 +10,8 @@ tags:
   - esp32
   - crowdsourcing
   - gis-mapping
+  - slope-kinematics
+  - speed-compensation
 type: draft
 status: comprehensive-draft
 ---
@@ -20,49 +22,53 @@ status: comprehensive-draft
 
 ## 2.1 Theoretical Framework and Conceptual Foundations
 
-The development of an automated, edge-intelligent, and crowdsourced road surface monitoring system spans multiple engineering and computing disciplines: vehicle kinematics, digital signal processing (DSP), machine learning and deep learning, embedded TinyML edge computing, spatial crowdsensing, and Geographic Information Systems (GIS). This section establishes the fundamental mathematical and physical principles underpinning each component of the proposed system.
+The development of an automated, edge-intelligent, and crowdsourced road surface monitoring system spans multiple engineering and computing disciplines: vehicle kinematics and slope dynamics, digital signal processing (DSP), machine learning and deep learning, embedded TinyML edge computing, spatial crowdsensing, and Geographic Information Systems (GIS). This section establishes the fundamental mathematical and physical principles underpinning each component of the proposed system.
 
 ```mermaid
 flowchart TD
-    subgraph S1 ["1. Physical and Perceptual Layer"]
-        A["Road Profile and Anomalies (Potholes, Bumps, Cracks)"] --> B["Vehicle Suspension Kinematics (Quarter-Car Model)"]
+    subgraph S1["1. Physical & Perceptual Layer"]
+        A["Road Profile & Anomalies (Potholes, Bumps, Cracks, Rough Road)"] --> B["Vehicle Suspension Kinematics & Slope Dynamics"]
         B --> C["6-DoF IMU Sensor (MPU6050: ax, ay, az, gx, gy, gz)"]
         D["GPS / GNSS Module (NEO-6M: Lat, Lon, Speed, Time)"]
     end
 
-    subgraph S2 ["2. Edge DSP and TinyML Layer (ESP32)"]
-        C --> E["Digital Filtering (High-Pass / Bandpass Gravity Isolation)"]
-        E --> F["Sliding Window Segmentation (WL, WO)"]
-        F --> G["TinyML Quantized Inference (INT8 TFLite Micro / 1D-CNN / Ensemble)"]
-        G --> H{"Hazard Detected?"}
-        H -->|Yes| I["Event-Driven Metadata Aggregator (Type, Severity, GPS, Speed)"]
-        H -->|No| J["Discard Window / Normal Baseline Update"]
-        D --> I
+    subgraph S2["2. Edge DSP & TinyML Layer (ESP32)"]
+        C --> E["Complementary Orientation Filter (Pitch θ, Roll φ Estimation)"]
+        E --> F["Dynamic Gravity Isolation & True Accel (az,true)"]
+        D --> G{"Speed Check (v_gps)"}
+        G -- "v < 10 km/h" --> H["Suppression Mode (Discard Creep / Idle)"]
+        G -- "v >= 10 km/h" --> I["Speed-Adaptive Normalization & Windowing"]
+        F --> I
+        I --> J["TinyML Quantized Inference (INT8 TFLite Micro / 1D-CNN)"]
+        J --> K{"Hazard Detected?"}
+        K -->|Yes| L["Event-Driven Metadata Aggregator (Class, Raw Sev, Slope, Speed, GPS)"]
+        K -->|No| M["Discard Window / Normal Baseline Update"]
     end
 
-    subgraph S3 ["3. Telemetry and Cloud Ingestion Layer"]
-        I --> K["Cellular Modem (SIM7600 LTE)"]
-        K --> L["Cloud API Server and Spatial Database (PostGIS)"]
+    subgraph S3["3. Telemetry & Cloud Ingestion Layer"]
+        L --> N["Cellular Modem (SIM7600 LTE)"]
+        N --> O["Cloud API Server & Spatial Database (PostGIS)"]
     end
 
-    subgraph S4 ["4. Spatial Validation and Crowdsourcing Engine"]
-        L --> M["Multi-Device Spatial Consensus (DBSCAN / Fixed Radius Matching)"]
-        M --> N["Pass Count Verification (N &ge; k Passes)"]
-        N --> O["False Positive Rejection and Severity Score Normalization"]
+    subgraph S4["4. Spatial Validation & Slope-Aware Analytics Engine"]
+        O --> P["Composite Severity Scoring (S_comp = S_raw · w_slope)"]
+        P --> Q["Multi-Device Spatial Consensus (DBSCAN / Fixed Radius Matching)"]
+        Q --> R["Pass Count Verification (N >= k Passes)"]
+        R --> S["False Positive Rejection & Severity Normalization"]
     end
 
-    subgraph S5 ["5. GIS Analytics and Presentation Layer"]
-        O --> P["Kernel Density Estimation (KDE) Engine"]
-        P --> Q["Interactive Web GIS Dashboard (Leaflet / OSM Heatmap)"]
-        Q --> R["Municipal Public Works and LGU Repair Decision Support"]
+    subgraph S5["5. GIS Analytics & Presentation Layer"]
+        S --> T["Slope-Weighted Kernel Density Estimation (KDE) Engine"]
+        T --> U["Interactive Web GIS Dashboard (Leaflet / OSM Heatmap)"]
+        U --> V["Municipal Public Works & LGU Repair Decision Support"]
     end
 ```
 
 ---
 
-### 2.1.1 Vehicle Dynamics and Inertial Sensing Kinematics
+### 2.1.1 Vehicle Dynamics, Inertial Sensing Kinematics & Slope Physics
 
-When a vehicle traverses a road surface defect (such as a pothole, expansion joint, or speed bump), kinetic energy is transferred from the pavement irregular profile through the tire and suspension to the vehicle chassis. 
+When a vehicle traverses a road surface defect, kinetic energy is transferred from the pavement irregular profile through the tire and suspension to the vehicle chassis. 
 
 #### A. The Quarter-Car Suspension Model
 The interaction between the road elevation profile $z_r(t)$ and the resulting vertical chassis acceleration is mathematically modeled using the classical **2-Degree-of-Freedom (2-DoF) Quarter-Car Suspension Model**:
@@ -80,18 +86,31 @@ Where:
 - $z_s(t)$ and $z_u(t)$ represent the vertical displacement of the sprung and unsprung masses,
 - $z_r(t)$ represents the road surface height profile excitation.
 
-When a tire encounters a pothole (a sharp drop $\Delta z_r < 0$), the unsprung mass initially extends downward into the void, followed by a violent upward compression impact as the tire strikes the leading edge of the cavity. This generates a distinct, non-linear transient acceleration impulse $\ddot{z}_s(t)$ recorded by the chassis-mounted accelerometer.
-
 ```
-Pothole Profile & Acceleration Signature:
-Road Surface: ───────┐       ┌───────   (Cavity / Pothole)
+Road Profile Kinematic Excitations:
+
+1. Pothole / Sunken Utility Lid (Localized Cavity Impact):
+Road Surface: ───────┐       ┌───────   (Cavity / Pothole Drop)
                      └───────┘
-Acceleration (Z):     ___/\___          (Sharp Positive Impact Spike)
+Acceleration (Z):     ___/\___          (Sharp Positive Impact Spike, K > 8)
                      /        \
-                    /          \
 ───────────────────/            \──────── (Baseline 0g dynamic)
                   \              /
-                   \____________/       (Preceding Drop Dip)
+                   \____________/       (Preceding Drop Dip, Δt < 200 ms)
+
+2. Speed Bump / Hump (Engineered Smooth Elevation):
+Road Surface:         ┌─────────┐       (Raised Asphalt Hump)
+              ───────┘           └───────
+Acceleration (Z):     .---.             (Smooth Symmetrical Positive Rise)
+                     /     \
+───────────────────/         \─────────── (Baseline 0g dynamic)
+                              \       /
+                               `-----'  (Controlled Rebound, Δt > 500 ms)
+
+3. Uneven Pavement / Patches / Cobblestone (Sustained Surface Roughness):
+Road Surface: ─/\/\/\/\/\/\/\/\/\/\/\──── (Continuous Textured Distress)
+Acceleration (Z):  /\  /\  /\  /\  /\   (Sustained Moderate Energy, High σ_z, RMS)
+──────────────────/  \/  \/  \/  \/  \─── (No Isolated Single Impulse Spike)
 ```
 
 #### B. 6-Degrees-of-Freedom (6-DoF) Motion
@@ -106,40 +125,104 @@ $$\mathbf{a}(t) = \begin{bmatrix} a_x(t) \\ a_y(t) \\ a_z(t) \end{bmatrix}, \qua
 - **Pitch Rate ($\omega_y$):** Angular velocity around the lateral axis (tilting forward/backward during braking, acceleration, or speed bumps).
 - **Yaw Rate ($\omega_z$):** Angular velocity around the vertical axis (directional heading changes).
 
-#### C. Coordinate Transformation and Gravity Isolation
-The raw accelerometer reading $\mathbf{a}_{\text{raw}}$ contains both the vehicle's dynamic kinematic acceleration $\mathbf{a}_{\text{dyn}}$ and the static acceleration vector of Earth's gravity $\mathbf{g} = [0, 0, 9.81\,\text{m/s}^2]^T$:
+#### C. Incline Kinematics & Gravity Leakage Decomposition
+When a vehicle travels on an inclined slope (climbing or descending with pitch angle $\theta$) or a banked curve (roll angle $\phi$), the static gravitational acceleration vector $\mathbf{g} = [0, 0, 9.81\,\text{m/s}^2]^T$ projects across all three body axes of the IMU:
 
-$$\mathbf{a}_{\text{raw}} = \mathbf{R}_{\text{vehicle}}^{\text{world}}(\phi, \theta, \psi) \cdot \mathbf{a}_{\text{dyn}} + \mathbf{g}$$
+$$\begin{aligned}
+a_{x,\text{measured}} &= a_{x,\text{dynamic}} - g \sin\theta \\
+a_{y,\text{measured}} &= a_{y,\text{dynamic}} + g \sin\phi \cos\theta \\
+a_{z,\text{measured}} &= a_{z,\text{dynamic}} + g \cos\phi \cos\theta
+\end{aligned}$$
 
-Where $\mathbf{R}(\phi, \theta, \psi)$ is the Euler rotation matrix defined by roll ($\phi$), pitch ($\theta$), and yaw ($\psi$). To prevent vehicle incline or static mounting tilts from corrupting vertical road hazard detection, the static gravity vector must be decoupled either through high-pass filtering (HPF) or dynamic orientation tracking using complementary/Kalman sensor fusion.
+```
+Gravity Projection on an Incline (Pitch θ):
+
+           Vehicle on a Slope
+               /|
+              / |
+             /  |   g · sin(θ)  <--- Leaks into Longitudinal Axis (a_x)
+            / θ |                    (Causes False Braking / Acceleration Triggers)
+           /____|
+          /
+         /  g · cos(θ)          <--- Reduced Baseline on Vertical Axis (a_z)
+        /                            (Without compensation, bumps/potholes are miscalculated)
+```
+
+**Consequences of Uncompensated Gravity Leakage:**
+1. **Longitudinal Cross-Talk ($a_x$):** On a moderate $10^\circ$ incline, $g \sin(10^\circ) \approx 1.70\,\text{m/s}^2$ leaks into the longitudinal accelerometer, misleading the system into detecting aggressive driver braking or acceleration.
+2. **Vertical Baseline Shift ($a_z$):** The measured baseline drops from $1.0g$ ($9.81\,\text{m/s}^2$) to $g \cos\theta$, distorting fixed vertical impact thresholds and causing severe misclassification.
+
+#### D. Downhill Road Hazard Safety Physics
+In road safety engineering, road anomalies located on downhill slopes ($\theta < 0$) pose an exponentially higher hazard risk compared to flat roads due to three compounding physical factors:
+1. **Dynamic Front-Axle Load Transfer:** Descending a slope shifts the vehicle's effective center of mass forward, compressing the front suspension springs before impact occurs:
+   $$F_{z,\text{front}} = m g \left( \frac{l_r + h \sin|\theta|}{L} \right)$$
+   *(where $L$ is wheelbase, $l_r$ is distance from center of mass to rear axle, and $h$ is center of gravity height).*
+   When the front wheel strikes a pothole under this pre-loaded state, the suspension bottoms out violently, significantly multiplying rim damage, tire sidewall rupture, and steering loss risks.
+2. **Expanded Braking Distance:** Braking distance on an inclined road profile is governed by:
+   $$d_{\text{braking}} = \frac{v^2}{2g (\mu \pm \sin\theta)}$$
+   On a steep downhill descent (e.g., $10\%\text{ grade} \approx 5.7^\circ$), the denominator decreases, increasing braking stopping distance by $25\text{--}40\%$. If a driver swerves or brakes abruptly to avoid a sudden pothole on a decline, the risk of rollover or multi-vehicle collision escalates.
+3. **Stormwater Scouring & Accelerated Cavity Erosion:** Incline sections experience high-velocity surface water runoff during heavy rainfall. Water enters asphalt cracks and localized potholes, scouring the sub-base and rapidly turning minor depressions into deep structural crater cavities.
+
+#### E. Orientation Tracking via Complementary Filter
+To isolate true dynamic road surface impacts from static tilt, the ESP32 executes a real-time **Complementary Filter** combining low-frequency accelerometer orientation with high-frequency gyroscope integration:
+
+$$\begin{aligned}
+\theta_{\text{acc}} &= \text{atan2}\left(a_x, \sqrt{a_y^2 + a_z^2}\right) \\
+\phi_{\text{acc}} &= \text{atan2}\left(a_y, \sqrt{a_x^2 + a_z^2}\right)
+\end{aligned}$$
+
+$$\begin{aligned}
+\theta_{\text{pitch}}[n] &= \alpha \cdot (\theta_{\text{pitch}}[n-1] + \omega_y \cdot \Delta t) + (1 - \alpha) \cdot \theta_{\text{acc}}[n] \\
+\phi_{\text{roll}}[n] &= \alpha \cdot (\phi_{\text{roll}}[n-1] + \omega_x \cdot \Delta t) + (1 - \alpha) \cdot \phi_{\text{acc}}[n]
+\end{aligned}$$
+
+*(where $\alpha \approx 0.98$).*
+
+The true, gravity-compensated dynamic vertical road impact acceleration is then calculated as:
+
+$$a_{z,\text{true}} = a_x \sin\theta - a_y \sin\phi \cos\theta + a_z \cos\phi \cos\theta - g$$
 
 ---
 
-### 2.1.2 Digital Signal Processing (DSP) & Feature Engineering
+### 2.1.2 Digital Signal Processing (DSP), Feature Engineering & GPS Speed Normalization
 
-Because raw continuous IMU vibration signals contain substantial noise—such as engine idling frequencies (15–40 Hz), drivetrain harmonics, and vehicle body pitch/roll during braking—rigorous DSP is required prior to machine learning inference.
+Because raw continuous IMU vibration signals contain engine noise (15–40 Hz), drivetrain harmonics, and velocity-dependent amplitude variations, rigorous DSP and speed compensation are applied prior to machine learning inference.
 
 #### A. Sampling Frequency and Nyquist-Shannon Criterion
-Vehicle vibration caused by road anomalies typically falls within the 0.5 Hz to 50 Hz bandwidth. According to the Nyquist-Shannon sampling theorem, the minimum sampling frequency $f_s$ must satisfy:
+Vehicle vibration caused by road anomalies falls within the 0.5 Hz to 50 Hz bandwidth. The sampling frequency $f_s$ satisfies:
 
 $$f_s > 2 \cdot f_{\text{max}}$$
 
-Setting $f_s = 100\,\text{Hz}$ to $200\,\text{Hz}$ provides sufficient temporal resolution to capture transient impact spikes lasting less than $50\,\text{ms}$ without inducing aliasing.
+Sampling at $f_s = 100\,\text{Hz}$ provides sufficient temporal resolution to capture transient impact spikes lasting less than $50\,\text{ms}$ without inducing aliasing.
 
 #### B. Digital Filtering Techniques
-1. **High-Pass Filter (HPF):** Eliminates static 1g Earth gravity and low-frequency vehicle body sway ($< 0.5\,\text{Hz}$):
-   $$y[n] = \alpha \cdot (y[n-1] + x[n] - x[n-1]), \quad \alpha = \frac{RC}{RC + \Delta t}$$
-2. **Butterworth Bandpass Filter:** Passes the dominant road excitation frequencies (typically 1–30 Hz) while attenuating high-frequency engine vibrations and low-frequency driver braking maneuvers.
+1. **High-Pass Filter (HPF):** Eliminates residual slow body drift and low-frequency vehicle sway ($< 0.5\,\text{Hz}$):
+   $$y[n] = \beta \cdot (y[n-1] + x[n] - x[n-1]), \quad \beta = \frac{RC}{RC + \Delta t}$$
+2. **Butterworth Bandpass Filter:** Passes dominant road excitation frequencies (1–30 Hz) while attenuating engine harmonics.
 
-#### C. Sliding Window Segmentation
-Vibration signals are partitioned into discrete temporal buffers of length $W_L$ (e.g., $1.0\,\text{s} = 100\,\text{samples}$ at 100 Hz) with an overlap factor $W_O$ (e.g., $50\%$):
+#### C. GPS Speed Physics & Hazard Duration Scaling
+When a vehicle hits a road hazard of physical length $L_{\text{defect}}$ (e.g., a $40\text{ cm}$ pothole), the contact duration $\Delta t$ is inversely proportional to velocity:
 
-$$\text{Step Size} = W_L \times (1 - W_O)$$
+$$\Delta t_{\text{impact}} = \frac{L_{\text{defect}}}{v_{\text{gps}}}$$
 
-Overlapping windows ensure that sharp transient anomalies falling on the boundary between two consecutive windows are not truncated or missed.
+* **At High Speed ($60\text{ km/h} \approx 16.7\text{ m/s}$):** Contact time is only $\Delta t \approx 24\text{ ms}$. The tire strikes the cavity lip abruptly, producing a sharp, violent acceleration spike ($a_z > 4.0g$) even for a minor $3\text{ cm}$ cavity.
+* **At Low Speed ($20\text{ km/h} \approx 5.5\text{ m/s}$):** Contact time expands to $\Delta t \approx 72\text{ ms}$. The suspension articulates smoothly, dampening the peak ($a_z \approx 1.8g$) for a severe $10\text{ cm}$ pothole.
 
-#### D. Time-Domain Feature Extraction
-For each window buffer $\mathbf{x} = [x_1, x_2, \dots, x_N]$, key statistical features are calculated:
+#### D. Dynamic Speed Compensation & Normalization Equations
+To achieve speed-invariant hazard detection across varying traffic conditions, dynamic speed scaling is applied:
+
+1. **Speed-Scaled Candidate Threshold:**
+   $$T_{\text{pothole}}(v) = T_{\text{base}} \cdot \sqrt{\frac{v_{\text{gps}}}{v_{\text{ref}}}} \quad (v_{\text{ref}} = 40\text{ km/h})$$
+2. **Speed-Normalized Shock Intensity:**
+   $$\Delta a_{z,\text{norm}} = \frac{\Delta a_{z,\text{raw}}}{\sqrt{\frac{v_{\text{gps}}}{v_{\text{ref}}}}}$$
+3. **Low-Speed Suppression ($v_{\text{gps}} < 10\text{ km/h}$):**
+   When the vehicle is idling, parking, or crawling in bumper-to-bumper traffic, hazard triggering is automatically suppressed to prevent false alarms from door slams or engine vibrations.
+4. **Speed-Adaptive Cooldown Window:**
+   To prevent vehicle suspension ringing from registering multiple duplicate pothole reports for a single physical defect:
+   $$W_{\text{cooldown}}(v) = \frac{D_{\text{min}}}{v_{\text{gps}}} \quad (\text{where } D_{\text{min}} = 5.0\text{ meters})$$
+
+#### E. Sliding Window Segmentation & 10-Dimensional Feature Vector
+Vibration signals are partitioned into discrete temporal buffers of length $W_L = 1.0\text{--}1.5\,\text{s}$ ($100\text{--}150\,\text{samples}$ at 100 Hz) with an overlap factor $W_O = 50\%$. For each window buffer $\mathbf{x}$, key statistical features are calculated:
 
 $$\begin{aligned}
 \text{Mean } (\mu) &= \frac{1}{N} \sum_{i=1}^N x_i \\
@@ -150,28 +233,69 @@ $$\begin{aligned}
 \text{Crest Factor } (CF) &= \frac{\max(|\mathbf{x}|)}{\text{RMS}}
 \end{aligned}$$
 
-- **Kurtosis ($K$):** Measures the "tailedness" and sharp peakedness of the vibration distribution. Normal driving on smooth asphalt yields $K \approx 3$, whereas impulsive pothole impacts produce $K > 8$.
-- **Crest Factor ($CF$):** Ratios the peak acceleration to the overall signal energy, serving as an effective discriminator between sudden pothole impacts and sustained rough pavement.
+The final machine learning feature vector explicitly incorporates terrain slope ($\theta_{\text{slope}}$) and vehicle speed ($v_{\text{gps}}$):
+
+$$\mathbf{F} = \Big[ V_{pp},\, \text{RMS},\, \sigma_{a_z},\, K,\, CF,\, \sigma_{\omega_y},\, \sigma_{\omega_x},\, \theta_{\text{slope}},\, \phi_{\text{roll}},\, v_{\text{gps}} \Big]$$
 
 ---
 
-### 2.1.3 Machine Learning and Deep Learning Architectures
+### 2.1.3 Machine Learning, Hazard Classification Taxonomy & Slope Risk Scoring
 
-Automated classification of road anomalies requires mapping multi-channel sensor features to discrete road hazard classes:
+To establish an accurate, robust, and computationally tractable classification model on embedded edge microcontrollers, the target classification space is structured into functional, actionable categories:
 
 $$\mathcal{Y} = \{\text{Smooth Pavement}, \text{Pothole}, \text{Speed Bump}, \text{Uneven Road}, \text{Road Joint/Crack}\}$$
 
-#### A. Classical Supervised Machine Learning
-1. **Random Forest (RF):** An ensemble of decorrelated decision trees constructed via bootstrap aggregation (bagging). Random forests excel on tabular statistical features (RMS, Kurtosis, Peak-to-Peak, Pitch variance), offering high accuracy ($>93\%$) with minimal training requirements and strong resistance to overfitting.
-2. **Support Vector Machines (SVM):** Constructs optimal hyperplanes in high-dimensional feature space using non-linear kernels (e.g., Radial Basis Function - RBF):
-   $$K(\mathbf{x}, \mathbf{x}') = \exp\left(-\gamma \|\mathbf{x} - \mathbf{x}'\|^2\right)$$
-   Effective for binary boundary separation (e.g., Anomaly vs. Non-Anomaly) but scales poorly with large continuous edge datasets.
+```
+Master Multi-Class Taxonomy & Functional Grouping:
 
-#### B. Deep Learning for Temporal Sequences
-1. **1D Convolutional Neural Networks (1D-CNN):** Employs 1-dimensional convolutional kernels that slide across sequential multi-axis IMU time-series slices. The convolutional layers act as learnable digital filters, automatically extracting local spatial and geometric feature patterns (such as impact rise-times and peak ratios) without manual hand-crafted feature engineering:
-   $$y_j = f\left(\sum_{i=1}^M x_i * w_{ij} + b_j\right)$$
-2. **Long Short-Term Memory (LSTM):** A Recurrent Neural Network (RNN) architecture that mitigates the vanishing gradient problem using gating mechanisms (input gate $i_t$, forget gate $f_t$, output gate $o_t$, and cell state $C_t$). LSTMs excel at modeling sequential temporal dependencies, such as the preceding dip and subsequent rebound oscillations of vehicle suspension.
-3. **Hybrid CNN-LSTM Networks:** Combines 1D-CNN layers for initial transient feature extraction with LSTM layers for temporal sequence modeling, achieving superior multi-class accuracy on multi-IMU streams.
+┌────────────────────────────────────────┬────────────────────────────────────────────────────────────────────────┐
+│ Target Classification Class            │ Encompassed Physical Road Anomalies & Justification                    │
+├────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ 1. Pothole                             │ Sharp cavities, deep asphalt depressions, and sunken utility/manhole   │
+│    (Localized Cavity Impact)           │ lids. All exhibit sudden tire drop-and-strike impulses requiring       │
+│                                        │ immediate localized asphalt filling dispatches.                        │
+├────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ 2. Speed Bump / Hump                   │ Engineered asphalt mounds, rubber speed humps, and raised crosswalks.  │
+│    (Symmetrical Vertical Elevation)    │ Exhibits smooth symmetrical pitch rotation. Filtered as non-hazard.    │
+├────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ 3. Uneven / Rough Road                 │ Continuous surface weathering, asphalt repair patches, washboarding,  │
+│    (Sustained Surface Degradation)     │ and cobblestone/gravel textures. Characterized by continuous elevated  │
+│                                        │ RMS and variance requiring road resurfacing or milling.                │
+├────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ 4. Road Crack / Expansion Joint        │ Transverse pavement cracks and bridge expansion seams. High-frequency, │
+│    (Short-Duration Surface Transition) │ low-amplitude transient vibration bursts (< 80 ms).                    │
+├────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ 5. Smooth / Normal Road                │ Flat, intact asphalt and concrete pavement (Baseline normal state).    │
+│    (Baseline Reference)                │ Minimal variance, near-zero dynamic vibration.                         │
+└────────────────────────────────────────┴────────────────────────────────────────────────────────────────────────┘
+```
+
+#### Table 2.0: Master Kinematic Vibration Signatures & Feature Differentiation Matrix
+
+| Road Surface Feature / Hazard | Vertical Accel Signature ($a_z$) | Pitch ($\omega_y$) Signature | Roll ($\omega_x$) Signature | Duration ($\Delta t$) | Dominant Frequency | Key Mathematical Discriminator | System Action / Severity Metric |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Pothole** *(incl. Sunken Manholes)* | Sudden downward drop ($a_z < 0$) followed by sharp positive impact spike ($a_z > 2.5g$) | Minor transient pitch dip-rise | Asymmetrical if single-wheel hit ($\sigma_{\omega_x} > \text{thresh}$) | Short ($< 200\text{ ms}$) | Transient wideband spike ($5\text{--}25\text{ Hz}$) | High Kurtosis ($K > 8$), High Crest Factor ($CF > 4.5$), Peak-to-Peak $\Delta a_z$ | **Trigger Hazard Report**: Severity rated (Low: $1.5\text{--}2.5g$, Med: $2.5\text{--}4.0g$, High: $>4.0g$) |
+| **Speed Bump / Hump** | Smooth positive elevation rise followed by smooth descent | Symmetrical pitch-up then pitch-down | Low roll asymmetry ($\sigma_{\omega_x} \approx 0$) | Long ($500\text{--}1500\text{ ms}$) | Low frequency ($1\text{--}5\text{ Hz}$) | High Pitch Variance ($\sigma_{\omega_y}$), Low Crest Factor ($CF < 2.5$) | **Filtered / Categorized as Road Feature** (Non-Hazard) |
+| **Uneven / Rough Road** *(incl. Patches & Pavers)* | Continuous medium-amplitude $a_z$ fluctuation ($1.2\text{--}2.0g$) | Sustained low-amplitude jitter | Variable continuous roll jitter | Sustained ($> 2000\text{ ms}$) | Broadband ($2\text{--}15\text{ Hz}$) | High Standard Deviation ($\sigma_{a_z}$), High RMS, Moderate Kurtosis ($3 < K < 6$) | **Trigger Hazard Report**: Roughness Index derived from moving RMS and $\sigma_{a_z}$ |
+| **Road Crack / Expansion Joint** | High-frequency, low-amplitude vibration burst | Near Zero | Near Zero | Very Short ($< 80\text{ ms}$) | High frequency ($15\text{--}50\text{ Hz}$) | High Frequency Energy Ratio ($E_{\text{high}}/E_{\text{total}}$), Low $\Delta a_z$ amplitude | **Trigger Crack Report**: Tagged by high-frequency energy ratio |
+| **Smooth / Pristine Road** | Low baseline variance ($a_z \approx 1g$ static) | Near Zero | Near Zero | Continuous | Low background | Minimal $\sigma_{a_z}$, Low RMS, $K \approx 3$ | **Normal State / Baseline Update** |
+| *Vehicle Turn / Swerve (Non-Hazard)* | Low vertical impact ($a_z \approx 1g$) | Minor pitch tilt | High sustained Roll Rate ($\omega_x > 25^\circ/\text{s}$) | $1000\text{--}4000\text{ ms}$ | Very low ($< 0.5\text{ Hz}$) | Centrifugal lateral accel ($a_y$), high $\omega_x$ | **Suppressed / Discarded** (Normal Driving Maneuver) |
+| *Braking / Deceleration (Non-Hazard)* | Low vertical impact | Continuous pitch-down (nose dive) | Low | $1000\text{--}5000\text{ ms}$ | Direct Current / Low ($< 0.5\text{ Hz}$) | High negative longitudinal accel ($a_x < -2.0\,\text{m/s}^2$) | **Suppressed / Discarded** (Driver Action) |
+
+#### Dynamic Slope Risk Multiplier & Composite Severity Scoring
+To reflect the heightened accident risk and structural scouring vulnerability of downhill and inclined hazards, TrackSense computes a **Composite Severity Score ($S_{\text{composite}}$)**:
+
+$$S_{\text{composite}} = S_{\text{raw}} \cdot w_{\text{slope}}(\theta_{\text{slope}})$$
+
+Where $w_{\text{slope}}(\theta)$ is defined as:
+
+$$w_{\text{slope}}(\theta) = \begin{cases} 
+1.0 & \text{if } |\theta| < 3^\circ \quad (\text{Flat Road Profile: } < 5\% \text{ grade}) \\
+1.0 + 0.1 \cdot (|\theta| - 3^\circ) & \text{if } \theta > 3^\circ \quad (\text{Uphill Grade}) \\
+1.0 + 0.2 \cdot (|\theta| - 3^\circ) & \text{if } \theta < -3^\circ \quad (\text{Downhill Grade — Critical Hazard Risk})
+\end{cases}$$
+
+This mathematical weighting ensures that a moderate pothole on a steep $-6^\circ$ descent receives higher repair prioritization than a similar defect on level ground.
 
 ---
 
@@ -226,20 +350,10 @@ uint8_t tensor_arena[kTensorArenaSize];
 
 ### 2.1.5 Crowdsourcing, Spatial Telemetry & Multi-Device Validation
 
-In single-vehicle edge deployments, road hazard classification is vulnerable to **isolated false-positive triggers** caused by:
-- Driver behaviors (sudden aggressive braking, abrupt swerving),
-- Non-hazard road infrastructure (expansion joints, railway crossings, deliberate rumble strips),
-- Internal vehicle disturbances (dropping cargo, slamming doors, engine vibration glitches).
-
-To resolve this, the system incorporates a **Crowdsourced Spatial Validation Engine**.
+In single-vehicle edge deployments, road hazard classification is vulnerable to **isolated false-positive triggers** caused by driver behaviors, railway tracks, or vehicle cabin movement. To resolve this, the system incorporates a **Crowdsourced Spatial Validation Engine**.
 
 #### A. GPS Noise and Error Characterization
-Standard consumer GNSS receivers (such as the u-blox NEO-6M) exhibit positional error distributions influenced by:
-- **Atmospheric Delay (Ionosphere/Troposphere):** Adds $2\text{--}5\,\text{m}$ pseudo-range variance.
-- **Multipath Reflections:** Signals bouncing off tall buildings, trees, or terrain in urban canyons.
-- **Horizontal Dilution of Precision (HDOP):** Satellite geometry quality metric; readings with $\text{HDOP} > 2.5$ must be filtered or down-weighted.
-
-Consequently, two independent vehicles hitting the exact same pothole will report coordinates that differ by a spatial offset of $3\text{--}10\,\text{meters}$.
+Standard consumer GNSS receivers (such as the u-blox NEO-6M) exhibit positional error distributions influenced by atmospheric delay, multipath reflections, and satellite geometry ($\text{HDOP}$). Consequently, two independent vehicles hitting the exact same pothole will report coordinates that differ by a spatial offset of $3\text{--}10\,\text{meters}$.
 
 #### B. Haversine Distance Metric
 To compute the true geodesic distance $d$ between two reported coordinates $(\text{lat}_1, \text{lon}_1)$ and $(\text{lat}_2, \text{lon}_2)$ on Earth's surface ($R = 6,371\,\text{km}$):
@@ -260,25 +374,25 @@ This collaborative consensus mechanism reduces false-positive rates from over $3
 
 ---
 
-### 2.1.6 Geographic Information Systems (GIS) & Heatmap Theory
+### 2.1.6 Geographic Information Systems (GIS) & Slope-Weighted Heatmap Theory
 
 To translate discrete sensor coordinates into actionable maintenance intelligence for Local Government Units (LGUs), the backend integrates spatial database indexing with continuous density surface estimation.
 
-#### A. Kernel Density Estimation (KDE)
-Kernel Density Estimation calculates the spatial intensity $\hat{f}(x, y)$ of road hazards across a continuous geographic surface:
+#### A. Slope-Weighted Kernel Density Estimation (KDE)
+Kernel Density Estimation calculates the spatial intensity $\hat{f}(x, y)$ of road hazards across a continuous geographic surface, weighting each hazard point by its composite slope-adjusted severity ($S_{\text{composite}}$):
 
-$$\hat{f}(x, y) = \frac{1}{n h^2} \sum_{i=1}^n K\left(\frac{d_i}{h}\right) \cdot w_i$$
+$$\hat{f}(x, y) = \frac{1}{n h^2} \sum_{i=1}^n K\left(\frac{d_i}{h}\right) \cdot S_{\text{composite}, i}$$
 
 Where:
 - $n$ is the total number of confirmed hazard events,
 - $h$ is the smoothing bandwidth radius (e.g., $h = 25\,\text{meters}$),
 - $d_i$ is the Euclidean/Haversine distance from evaluation point $(x, y)$ to hazard point $i$,
-- $w_i$ is the severity weight of the hazard (e.g., Low = 1.0, Medium = 2.0, Severe = 3.5),
+- $S_{\text{composite}, i}$ is the composite severity score of hazard $i$ incorporating both raw impact magnitude and downhill slope penalty,
 - $K(\cdot)$ is the standard bivariate Gaussian kernel function:
   $$K(u) = \frac{1}{2\pi} \exp\left(-\frac{u^2}{2}\right)$$
 
-#### B. Web GIS Architecture
-The resulting density grid is rendered on an interactive web interface using open-source mapping libraries (**Leaflet.js**, **OpenStreetMap tiles**, and **Heatmap.js**). Municipal engineers can visually inspect road degradation severity gradients (Green $\rightarrow$ Yellow $\rightarrow$ Red hotspots), filter by hazard category, and export repair dispatch work orders.
+#### B. Web GIS Architecture & Municipal Prioritization
+The resulting density grid is rendered on an interactive web interface using open-source mapping libraries (**Leaflet.js**, **OpenStreetMap tiles**, and **Heatmap.js**). Municipal engineers can visually inspect road degradation severity gradients (Green $\rightarrow$ Yellow $\rightarrow$ Red hotspots), view road incline profiles, filter by downhill hazard risk, and export ranked repair dispatch work orders.
 
 ---
 
@@ -304,7 +418,7 @@ The field of vibration-based road condition monitoring originated with mobile se
 Recent literature has transitioned from fixed heuristic thresholds to data-driven machine learning and deep convolutional architectures.
 
 #### A. Real-Time Edge Computing with Hybrid CNN-LSTM
-In their 2026 study published in *Sensors*, **Arce-Saenz, Salazar-Calderón, Galluzzi, Izquierdo-Reyes, and Bustamante-Bello** investigated real-time edge computing for road surface classification using multi-IMU vibration data and a hybrid CNN-LSTM model. 
+In their 2026 study published in *Sensors*, **Arce-Saenz, Salazar-Calderón, Galluzzi, Izquierdo-Reyes, and Bustamante-Bello** investigated real-time edge computing for road surface classification using multi-IMU vibration data and a hybrid CNN-LSTM model.
 
 ```
 Arce-Saenz et al. (2026) Hybrid CNN-LSTM Pipeline:
@@ -312,17 +426,17 @@ Arce-Saenz et al. (2026) Hybrid CNN-LSTM Pipeline:
 (Spatial / Transient Filters)       (Temporal Dynamics Modeling)     (Pothole, Bump, Smooth, Uneven)
 ```
 
-The authors highlighted that camera-based road inspection systems suffer from lighting variations, shadows, rain glares, and lens obstructions. By mounting synchronized IMUs on both sprung (chassis) and unsprung (wheel assembly) vehicle masses, they captured rich multi-channel inertial signatures. The 1D-CNN layers extracted spatial and geometric patterns across sensor axes, while the LSTM recurrent layers modeled temporal suspension rebound dynamics. The hybrid model achieved high classification performance ($F_1 > 0.92$) and demonstrated sub-second inference on edge hardware.
+The authors highlighted that camera-based road inspection systems suffer from lighting variations, shadows, rain glares, and lens obstructions. By mounting synchronized IMUs on both sprung (chassis) and unsprung (wheel assembly) vehicle masses, they captured rich multi-channel inertial signatures across 5 road surface conditions (smooth asphalt, uneven pavement, cobblestone, potholes, and speed bumps). The 1D-CNN layers extracted spatial and geometric patterns across sensor axes, while the LSTM recurrent layers modeled temporal suspension rebound dynamics. When optimized for edge deployment on a MicroAutoBox III embedded PC, inference latency dropped by $88\%$ (from $33.8\text{ ms}$ to $4.05\text{ ms}$) while maintaining a weighted-average $F_1$-score of $0.8751$.
 
-#### B. Single-Head vs. Multihead Deep Architectures
-In a related 2025 study published in *Scientific Reports* (Nature Portfolio), **Arce-Saenz, Izquierdo-Reyes, and Bustamante-Bello** systematically compared single-head versus multi-head deep neural architectures for road surface classification. They evaluated:
-1. **Single-Head Architectures:** Concatenating multi-sensor channels into a unified tensor fed into a common CNN or CNN-LSTM backbone.
-2. **Multi-Head Architectures:** Assigning dedicated convolutional heads to each individual IMU sensor before fusing high-level representations in downstream dense layers.
+#### B. Single-Head vs. Multihead Deep Architectures & Class Confusion Insights
+In a related 2025 study published in *Scientific Reports* (Nature Portfolio), **Arce-Saenz, Izquierdo-Reyes, and Bustamante-Bello** systematically evaluated single-head versus multi-head deep neural architectures across a detailed spectrum of road surface classes (even roads, uneven roads, manholes, potholes, speed bumps, and road patches).
 
-Their experimental results revealed that the **single-head hybrid CNN-LSTM architecture achieved the highest performance (macro $F_1 = 0.9338$)**, outperforming complex multi-head networks. Single-head configurations facilitated richer cross-channel feature interactions while maintaining significantly fewer model parameters, establishing a critical justification for compact model designs suited for edge deployment.
+Their findings revealed two vital insights:
+1. **Single-Head Superiority:** The single-head hybrid CNN-LSTM architecture achieved the highest performance (**macro $F_1 = 0.9338$**), outperforming complex multi-head networks while maintaining fewer parameters and lower compute requirements.
+2. **Class Confusion Bottlenecks:** The authors reported that granular class boundaries created notable confusion matrices. Specifically, *sunken manholes* were frequently misclassified as *potholes*, and *asphalt patches* were frequently confused with *uneven roads*. This directly validates the design strategy of TrackSense, which functionally unifies sunken utility depressions under **Potholes** and unifies patches/textured pavement under **Uneven Roads** to maximize model generalization and eliminate edge classification ambiguity.
 
 #### C. Machine Learning Ensemble Models
-At the 2023 IEEE 26th International Conference on Intelligent Transportation Systems (ITSC), **Arce-Saenz, Izquierdo-Reyes, and Bustamante-Bello** presented a low-resource road surface monitoring system using ensemble machine learning. Rather than using deep neural networks, the authors extracted comprehensive time-domain statistics (RMS, Variance, Peak-to-Peak, Kurtosis, Crest Factor, Shape Factor) and frequency-domain FFT spectral metrics from IMU signals. Using an exhaustive grid search across base learners (Random Forest, SVM, Decision Trees, k-NN), their ensemble voting model achieved a macro $F_1$-score of **0.827** across multi-class urban anomalies in Mexico City (including potholes, manhole covers, asphalt patches, speed bumps, and uneven pavement).
+At the 2023 IEEE 26th International Conference on Intelligent Transportation Systems (ITSC), **Arce-Saenz, Izquierdo-Reyes, and Bustamante-Bello** presented a low-resource road surface monitoring system using ensemble machine learning. Rather than using deep neural networks, the authors extracted comprehensive time-domain statistics (RMS, Variance, Peak-to-Peak, Kurtosis, Crest Factor, Shape Factor) and frequency-domain FFT spectral metrics from IMU signals. Using an exhaustive grid search across base learners (Random Forest, SVM, Decision Trees, k-NN), their ensemble voting model achieved a macro $F_1$-score of **0.827** across multi-class urban anomalies in Mexico City, demonstrating that statistical feature extraction combined with tree-based models provides exceptional accuracy for low-resource deployment.
 
 ---
 
@@ -331,12 +445,7 @@ At the 2023 IEEE 26th International Conference on Intelligent Transportation Sys
 While deep neural networks achieve high accuracy on desktop GPUs, their deployment to ultra-low-power microcontrollers requires specialized lightweight design.
 
 #### A. The Lightweight IMU-Only Heuristic Pipeline
-**Bulut, Karacali, and Karahan (2025)** proposed a lightweight IMU-only pipeline for road hazard detection presented at the 9th International Symposium on Multidisciplinary Studies and Innovative Technologies (ISMSIT). Recognizing the energy and memory constraints of mobile embedded systems, Bulut et al. bypassed deep learning entirely, implementing a multi-stage statistical pipeline:
-1. **Candidate Anomaly Triggering:** Calculating rolling standard deviation ($\sigma_z$) on vertical acceleration over moving windows.
-2. **Multi-Axis Feature Verification:** Evaluating peak-to-peak amplitude, signal energy, and rotational roll/pitch thresholds to filter out normal turns and gentle braking.
-3. **Rule-Based Voting:** Classifying detected anomalies with low computational complexity.
-
-Their work proved that statistical feature engineering can achieve reliable hazard isolation with minimal arithmetic overhead, providing an ideal feature extraction foundation for edge microcontrollers.
+**Bulut, Karacali, and Karahan (2025)** proposed a lightweight IMU-only pipeline for road hazard detection presented at the 9th International Symposium on Multidisciplinary Studies and Innovative Technologies (ISMSIT). Recognizing the energy and memory constraints of mobile embedded systems, Bulut et al. implemented a multi-stage statistical pipeline: (1) Candidate anomaly triggering via rolling standard deviation ($\sigma_z$), (2) Multi-axis feature verification (peak-to-peak amplitude, signal energy, and rotational roll/pitch thresholds), and (3) Rule-based voting. Their work proved that statistical feature engineering can achieve reliable hazard isolation with minimal arithmetic overhead, providing an ideal foundation for edge microcontroller feature pipelines.
 
 #### B. TinyML on Microcontrollers (ESP32)
 Recent advances in embedded machine learning frameworks—particularly **TensorFlow Lite for Microcontrollers (TFLite Micro)** and **Edge Impulse**—have enabled full neural network inference on 32-bit MCUs like the ESP32. Researchers have demonstrated that 1D-CNN and autoencoder models quantized to 8-bit integers ($\text{int8}$) consume less than $60\,\text{KB}$ of SRAM and execute inference in under $15\,\text{ms}$ on the ESP32’s 240 MHz core. This eliminates the need for expensive on-board Linux single-board computers (such as Raspberry Pi or Nvidia Jetson), reducing edge unit hardware costs by over $80\%$.
@@ -348,11 +457,11 @@ Recent advances in embedded machine learning frameworks—particularly **TensorF
 Contemporary IoT road condition monitoring literature emphasizes end-to-end system architectures integrating edge sensing, cellular telemetry, and cloud storage.
 
 #### A. Hardware Perception Stacks
-Numerous recent studies (e.g., comparative surveys in IJERT and Springer) analyze IoT pothole detection systems built on microcontrollers (Arduino Uno, ESP8266, ESP32) paired with MEMS IMUs (MPU6050, ADXL345) and GPS receivers (NEO-6M). These studies categorize road sensing into three primary modalities:
+Numerous recent studies analyze IoT pothole detection systems built on microcontrollers (Arduino Uno, ESP8266, ESP32) paired with MEMS IMUs (MPU6050, ADXL345) and GPS receivers (NEO-6M). These studies categorize road sensing into three primary modalities:
 
 | Sensing Modality | Typical Hardware | Key Strengths | Critical Weaknesses | Suitability for Fleet Deployment |
 | :--- | :--- | :--- | :--- | :--- |
-| **Inertial / Vibration (IMU)** | MPU6050, ADXL345 | Weather/lighting invariant, ultra-low cost (< \$5 USD), low power, compact form factor | Requires direct vehicle kinetic contact; vulnerable to suspension noise | **Highest** (Ideal for scalable crowdsourcing) |
+| **Inertial / Vibration (IMU)** | MPU6050, ADXL345 | Weather/lighting invariant, ultra-low cost (< $5 USD), low power, compact form factor | Requires direct vehicle kinetic contact; vulnerable to suspension noise | **Highest** (Ideal for scalable crowdsourcing) |
 | **Ultrasonic / Infrared Distance** | HC-SR04, Sharp IR | Direct cavity depth measurement | Severely degraded by rain, mud, road dust, and high vehicle speeds ($>40\,\text{km/h}$) | **Low** (Fragile sensor lenses under vehicle frame) |
 | **Computer Vision / Cameras** | ESP32-CAM, Dashcams | High spatial defect boundary details | High computational cost, blinded by nighttime darkness, rain, glare, and puddle reflections | **Medium** (High hardware and bandwidth cost) |
 
@@ -403,7 +512,7 @@ To clearly establish how the proposed **TrackSense** project builds upon, advanc
 | **Lightweight IMU Pipeline**<br>*(Bulut et al.)* | 2025<br>ISMSIT | 6-DoF IMU | Embedded Processor | Rolling STD + Heuristic Rule Voting | Embedded Processing Unit | Single-vehicle trajectory | None (Raw detection logs) | Purely heuristic classification; cannot learn complex non-linear road patterns; no cloud GIS integration. |
 | **Crowdsensed Spatial Clustering**<br>*(Al-Sabbagh et al.)* | 2023<br>IEEE Access | Smartphone IMU + GPS | Cloud Server | DBSCAN & HDBSCAN Spatial Clustering | Crowdsourced Smartphones | Multi-pass spatial density clustering | Spatial Point Clusters | Relies on inconsistent smartphone placements; lacks dedicated vehicle-mounted TinyML hardware. |
 | **Municipal Road GIS Heatmapping**<br>*(Sattar et al.)* | 2024<br>Springer ITS | Vehicle Accel + GPS | Cloud Backend | International Roughness Index (IRI) Heuristics | Dedicated Fleet Vehicle Loggers | Fleet GPS Aggregation | GIS Road Roughness Heatmap | Lacks localized hazard classification (potholes vs bumps); high initial fleet setup cost. |
-| **TrackSense (Proposed System)** | **2026<br>(This Study)** | **6-DoF IMU (MPU6050) + GNSS (NEO-6M)** | **Two-Tier Hybrid: Edge TinyML + Cloud Spatial Engine** | **Quantized INT8 TinyML (TFLite Micro / 1D-CNN / Ensemble)** | **Low-Cost ESP32 Microcontroller (< \$25 USD) + SIM7600 LTE** | **Cloud Multi-Device Spatial Consensus ($N \ge k$ passes via DBSCAN)** | **Interactive Web GIS Dashboard with Real-Time KDE Heatmaps** | **Directly resolves edge compute limits, bandwidth cost, single-pass false positives, and LGU municipal workflows.** |
+| **TrackSense (Proposed System)** | **2026<br>(This Study)** | **6-DoF IMU (MPU6050) + GNSS (NEO-6M)** | **Two-Tier Hybrid: Edge TinyML + Cloud Spatial Engine** | **Quantized INT8 TinyML (TFLite Micro / 1D-CNN / Ensemble) with Slope & Speed Fusion** | **Low-Cost ESP32 Microcontroller (< $25 USD) + SIM7600 LTE** | **Cloud Multi-Device Spatial Consensus ($N \ge k$ passes via DBSCAN)** | **Interactive Web GIS Dashboard with Real-Time Slope-Weighted KDE Heatmaps** | **Directly resolves edge compute limits, bandwidth cost, slope gravity leakage, speed impact bias, and LGU municipal workflows.** |
 
 ---
 
@@ -426,11 +535,11 @@ The synthesis of prior literature reveals five critical research gaps that the p
 │ 3. Single-Pass False-Positive  │ Bumps, driver swerves, and vibrations│ Server-side multi-device spatial│
 │    Pollution in Low-Cost IMUs  │ pollute databases with false alarms. │ consensus (DBSCAN, N >= k).    │
 ├────────────────────────────────┼──────────────────────────────────────┼────────────────────────────────┤
-│ 4. Speed Bump vs. Pothole      │ Single-axis (az) thresholding        │ 6-DoF multi-axis linear &      │
-│    Misclassification           │ confuses bumps with deep potholes.   │ rotational rate feature fusion.│
+│ 4. Speed & Slope Impact Biases │ Hill gravity leakage causes false    │ Complementary tilt filter +    │
+│    in Vibration Telemetry      │ alarms; speed distorts shock energy. │ speed-normalized ML features.  │
 ├────────────────────────────────┼──────────────────────────────────────┼────────────────────────────────┤
 │ 5. Disconnect from Municipal   │ Research ends at detection accuracy; │ Interactive Web GIS Dashboard  │
-│    Public Works Workflows      │ LGUs lack actionable spatial tools.  │ with dynamic KDE heatmapping.  │
+│    Public Works Workflows      │ LGUs lack actionable spatial tools.  │ with slope-weighted KDE maps.  │
 └────────────────────────────────┴──────────────────────────────────────┴────────────────────────────────┘
 ```
 
@@ -446,13 +555,13 @@ The synthesis of prior literature reveals five critical research gaps that the p
 - *The Gap:* Low-cost MEMS IMU sensors deployed on individual passenger vehicles suffer from false-positive triggers caused by driver swerving, aggressive braking, vehicle cabin movement, or non-hazardous road features (e.g., bridge expansion joints).
 - *TrackSense Solution:* TrackSense implements a **Multi-Device Crowdsourced Spatial Consensus Engine**. An isolated anomaly report is treated as a candidate until $N \ge k$ (e.g., $k \ge 3$) independent vehicles record the same hazard signature within a calibrated spatial radius ($\varepsilon = 12\,\text{m}$), automatically rejecting transient false positives.
 
-### 4. Differentiating Potholes from Speed Bumps through 6-DoF Sensor Fusion
-- *The Gap:* Traditional threshold-based systems relying solely on vertical acceleration ($a_z$) frequently misclassify intentional speed bumps as severe potholes because both generate large vertical acceleration spikes.
-- *TrackSense Solution:* By utilizing full 6-DoF inertial sensing (MPU6050), TrackSense analyzes the mathematical relationship between vertical acceleration ($a_z$), pitch rate ($\omega_y$), and roll rate ($\omega_x$). Speed bumps generate a smooth, symmetrical positive elevation followed by pitch rotation, whereas potholes produce an abrupt downward acceleration dip followed by a high-frequency impact spike ($K > 8$), allowing the machine learning model to reliably differentiate between them.
+### 4. Overcoming Speed & Slope Impact Biases via 6-DoF and GNSS Fusion
+- *The Gap:* Traditional threshold-based systems suffer from severe classification errors when traveling on hills (where gravity leaks into the horizontal axes causing false braking flags) and across varying velocities (where high-speed travel exaggerates minor cracks and low-speed travel obscures deep potholes).
+- *TrackSense Solution:* TrackSense implements dual edge/cloud slope and velocity fusion. The ESP32 executes real-time Complementary Filtering to decouple static tilt from $a_{z,\text{true}}$, applies dynamic speed-normalization ($T_{\text{pothole}}(v) = T_{\text{base}}\sqrt{v/v_{\text{ref}}}$), suppresses low-speed noise ($v < 10\,\text{km/h}$), and feeds pitch angle ($\theta_{\text{slope}}$) and GPS speed ($v_{\text{gps}}$) directly into the 10-dimensional TinyML feature vector.
 
 ### 5. Delivering Actionable Spatial Intelligence to Municipal Decision-Makers
 - *The Gap:* Academic literature predominantly terminates at classification accuracy metrics, providing no intuitive mechanism for municipal engineers to utilize the resulting data for maintenance planning.
-- *TrackSense Solution:* TrackSense aggregates validated multi-vehicle hazard reports into a centralized **Web GIS Dashboard**. Utilizing **Kernel Density Estimation (KDE)** on a Leaflet/OpenStreetMap platform, the system visualizes road degradation heatmaps, provides hazard severity ranking, and streamlines municipal public works maintenance dispatching.
+- *TrackSense Solution:* TrackSense aggregates validated multi-vehicle hazard reports into a centralized **Web GIS Dashboard**. Utilizing **Slope-Weighted Kernel Density Estimation (KDE)** on a Leaflet/OpenStreetMap platform, the system visualizes road degradation heatmaps, prioritizes high-risk downhill crater zones, provides hazard severity ranking, and streamlines municipal public works maintenance dispatching.
 
 ---
 

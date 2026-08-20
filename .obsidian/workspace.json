@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "06 - Drafts/Chapter_2_Theoretical_Background_and_Literature_Review.md",
+                "file": "06 - Drafts/Chapter_2_Review_of_Related_Literature.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Chapter_2_Theoretical_Background_and_Literature_Review"
+              "title": "Chapter_2_Review_of_Related_Literature"
             }
           }
         ]
@@ -83,7 +83,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "146a672514afbe69",
@@ -190,6 +191,15 @@
   },
   "active": "26d6d04376008958",
   "lastOpenFiles": [
+    "05 - Research Papers/Master_Project_References.md",
+    "06 - Drafts/Chapter_2_Theoretical_Background.md",
+    "06 - Drafts/Chapter_2_Review_of_Related_Literature.md",
+    "Bin/Chapter 2.md",
+    "Bin",
+    "06 - Drafts/Chapter_2_Theoretical_Background_and_Literature_Review.md",
+    "Additional Notes/Chapter_2_Literature_Review_Draft (4).md",
+    "Additional Notes",
+    "Additional Notes/Chapter_2_References (2).md",
     "06 - Drafts/Thesis Scope & Novelty Strategy (Senior Project).md",
     "06 - Drafts/Senior Project Implementation & Evaluation Plan.md",
     "06 - Drafts/Crowdsourced Spatial Validation Engine.md",
@@ -213,12 +223,6 @@
     "05 - Research Papers",
     "00 - Meta/Templates/Research Paper Review Template.md",
     "02 - System Architecture/Hardware Architecture & Wiring.md",
-    "02 - System Architecture/Firmware Design & FreeRTOS Logic.md",
-    "03 - Implementation & Evaluation/Testing & Validation Metrics.md",
-    "03 - Implementation & Evaluation/Phase Roadmap & Methodology.md",
-    "00 - Meta/Templates/Thesis Note Template.md",
-    "00 - Meta/Templates/Hardware Component Template.md",
-    "Untitled.md",
-    "04 - Mindmaps & Canvas/TrackSense Visual Mindmap.md"
+    "02 - System Architecture/Firmware Design & FreeRTOS Logic.md"
   ]
 }
