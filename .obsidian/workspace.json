@@ -4,39 +4,20 @@
     "type": "split",
     "children": [
       {
-        "id": "fceabaa1acf71029",
+        "id": "89a5ab047eb6e18d",
         "type": "tabs",
         "children": [
           {
-            "id": "26d6d04376008958",
+            "id": "eea6acde86ec9292",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "08 - Chapter Drafts/Chapter 2/2.1.4_Road_Incline_and_Pitch_Angle_Estimation.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "2.1.4_Road_Incline_and_Pitch_Angle_Estimation"
-            }
-          },
-          {
-            "id": "cf35520277430673",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Thesis Topics.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Thesis Topics"
+              "title": "New tab"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -203,54 +184,54 @@
       "bases:Create new base": false
     }
   },
-  "active": "cf35520277430673",
+  "active": "3fb231551e7b7930",
   "lastOpenFiles": [
     "TrackSense_Chapters_1_to_3_Knowledge_Base.md",
-    "Scripts/1D_CNN_Machine_Learning_Slide_Script.md",
-    "Chapter_3_Drafts/3_2_Data_Gathering_and_Processing.md",
-    "Chapter_3_Drafts/3_1_Systems_Model.md",
-    "08 - Chapter Drafts/Citation_Renumbering_CheatSheet.md",
-    "08 - Chapter Drafts/TrackSense_Chapters_1_to_3_Knowledge_Base.md",
-    "08 - Chapter Drafts/Unified_References.md",
-    "Additional Notes/Chapter_2_References (2).md",
-    "Additional Notes/Chapter_2_Literature_Review_Draft (4).md",
-    "07 - Outlines/Chapter_2_Outline.md",
-    "07 - Outlines/Chapter_3_Outline.md",
-    "04 - Mindmaps & Canvas/TrackSense Mindmap.canvas",
-    "01 - Topic Overview & Research/Road Hazard Classification Criteria.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.6_Velocity_Dynamics_and_Speed_Normalization.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.5_Digital_Signal_Conditioning_and_Filtering.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.4_Road_Incline_and_Pitch_Angle_Estimation.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.3_Six_Degrees_of_Freedom_Kinematics.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.2_Vehicle_Suspension_Dynamics_Sprung_and_Unsprung_Mass.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.1_Road_Surface_Anomalies_and_Classification.md",
-    "08 - Chapter Drafts/Chapter 2/2.2_Components_Used.md",
-    "TrackSense_Revision_Task_Checklist.md",
-    "TrackSense_Chapters_1_to_3_Revision_Plan.md",
-    "08 - Chapter Drafts/Chapter 2/2.3.1_Edge_Computing_in_Vehicular_Road_Sensing_Daud_et_al.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.10_Spatial_Data_Clustering_and_Severity_Weighting.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.9_Embedded_TinyML_and_Model_Quantization.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.8_One_Dimensional_Convolutional_Neural_Networks.md",
-    "08 - Chapter Drafts/Chapter 2/2.1.7_Signal_Segmentation_and_Sliding_Windowing.md",
-    "Title Defense Notes/naga_real_webgis_slide.jpg",
-    "Title Defense Notes/naga_webgis_map_slide.jpg",
-    "Scripts",
-    "08 - Chapter Drafts/Chapter 3/figures/figure_3_3_ml_model_slide_graphic.jpg",
-    "Title Defense Notes/ml_model_presentation_slide.jpg",
-    "update_cs.py",
-    "test_consistency2.py",
-    "test_consistency.py",
-    "update_cheatsheet.py",
-    "generate_thesis_references.py",
-    "08 - Chapter Drafts (copy 1)/Chapter 3/figures/figure_3_3_cnn_architecture.png",
-    "08 - Chapter Drafts (copy 1)/Chapter 3/figures",
-    "08 - Chapter Drafts (copy 1)/Chapter 3",
-    "08 - Chapter Drafts (copy 1)/Chapter 2",
-    "08 - Chapter Drafts (copy 1)/Chapter 1",
-    "Title Defense Notes/extracted_images/annotated_gis_map_sample.png",
-    "Title Defense Notes/extracted_images/all-002.png",
-    "Title Defense Notes/extracted_images/all-001.png",
-    "Title Defense Notes/extracted_images/all-000.png",
-    "Title Defense Notes/extracted_images/system_model_diagram.png"
+    "Thesis Topics.md",
+    "Defense_Materials/Scripts/1D_CNN_Panelist_Defense_QA.md",
+    "Defense_Materials/Scripts/1D_CNN_Machine_Learning_Slide_Script.md",
+    "Defense_Materials/webgis_dashboard_mockup.jpg",
+    "Defense_Materials/Unified_References.md",
+    "Defense_Materials/TrackSense_Title_Defense.pptx",
+    "Defense_Materials/title_defense_presentation_plan.md",
+    "Defense_Materials/Presentation_Slide_Content_and_Script.md",
+    "Defense_Materials/naga_webgis_map_slide.jpg",
+    "Defense_Materials/naga_real_webgis_slide.jpg",
+    "Defense_Materials/ml_model_presentation_slide.jpg",
+    "Defense_Materials/generate_presentation.py",
+    "Defense_Materials/extracted_images/system_model_diagram.png",
+    "Defense_Materials/extracted_images/page-02.png",
+    "Defense_Materials/extracted_images/page-01.png",
+    "Defense_Materials/extracted_images/fig-001.png",
+    "Defense_Materials/extracted_images/fig-000.png",
+    "Defense_Materials/extracted_images/cnn_1d_architecture.png",
+    "Defense_Materials/extracted_images",
+    "Defense_Materials/Citation_Renumbering_CheatSheet.md",
+    "Defense_Materials/Chapter_3_Notes.md",
+    "Defense_Materials/Chapter_2_Notes.md",
+    "Defense_Materials/Chapter_1_Notes.md",
+    "Defense_Materials/Scripts",
+    "Defense_Materials",
+    "Research_Papers/PDF Repository/A-Lightweight-IMU-Only-Pipeline-for-Road-Hazard-Detection.pdf",
+    "Research_Papers/Literature Reviews/IoT-Based Pothole Detection and IMU Road Condition Sensing Systems.md",
+    "Research_Papers/Literature Reviews/Bulut 2025 - Lightweight IMU Pipeline for Road Hazard Detection.md",
+    "Research_Papers/Literature Reviews/Arce-Saenz 2026 - Real-Time Edge Computing for Road Surface Classification Using Multi-IMU and Hybrid CNN-LSTM.md",
+    "Research_Papers/Literature Reviews/Arce-Saenz 2025 - Exploring Single-Head and Multihead CNN and LSTM Models for Road Surface Classification.md",
+    "Research_Papers/Literature Reviews/Arce-Saenz 2023 - Road Surface Monitoring System Through Machine Learning Ensemble Models.md",
+    "Research_Papers/Research Paper Index.md",
+    "Research_Papers/PDF Repository",
+    "Research_Papers/Master_Project_References.md",
+    "Research_Papers/Literature Reviews",
+    "Research_Papers",
+    "Manuscript_Drafts/Chapter 3/figures",
+    "Manuscript_Drafts/Chapter 3/Chapter_3_References.md",
+    "Manuscript_Drafts/Chapter 3/3.5.3_Quantitative_Performance_Metrics_and_Evaluation_Criteria.md",
+    "Manuscript_Drafts/Chapter 3/3.5.2_Ground_Truth_Field_Testing_on_Pre_Mapped_Routes.md",
+    "Manuscript_Drafts/Chapter 3/3.5.1_Benchtop_Sensor_Calibration_and_Zero_Reference.md",
+    "Manuscript_Drafts/Chapter 3/3.4_Development_Schedule_and_Gantt_Chart_short.md",
+    "Manuscript_Drafts/Chapter 3/3.4_Development_Schedule_and_Gantt_Chart.md",
+    "Manuscript_Drafts/Chapter 3/3.1_System_Model_Overview.md",
+    "Manuscript_Drafts/Chapter 3/3.1.5_Web_GIS_Visualization.md",
+    "04 - Mindmaps & Canvas/TrackSense Mindmap.canvas"
   ]
 }
