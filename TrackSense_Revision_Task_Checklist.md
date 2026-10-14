@@ -82,7 +82,7 @@ tags:
 ## Work Package 1: Chapter 1 Alignment & Scope Refinement (Week 1)
 
 ### - [ ] Task 1.1: Streamline to 3 Core Objectives with Anomaly Safety Net
-- **Target Section:** Section 1.4 (`08 - Chapter Drafts/Chapter 1/1.4_Objectives_of_the_Study.md`)
+- **Target Section:** Section 1.4 (`Manuscript_Drafts/Chapter 1/1.4_Objectives_of_the_Study.md`)
 - **Priority:** `Crucial`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -97,7 +97,7 @@ tags:
 ---
 
 ### - [ ] Task 1.2: Realign Problem Statement & Specific Questions
-- **Target Section:** Section 1.2 (`08 - Chapter Drafts/Chapter 1/1.2_Statement_of_the_Problem.md`)
+- **Target Section:** Section 1.2 (`Manuscript_Drafts/Chapter 1/1.2_Statement_of_the_Problem.md`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -109,7 +109,7 @@ tags:
 ---
 
 ### - [ ] Task 1.3: Refine Scope & Delimitation (IMU Knuckle Mounting & Rain Removal)
-- **Target Section:** Section 1.5 (`08 - Chapter Drafts/Chapter 1/1.5_Scope_and_Delimitation.md`)
+- **Target Section:** Section 1.5 (`Manuscript_Drafts/Chapter 1/1.5_Scope_and_Delimitation.md`)
 - **Priority:** `Crucial`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -124,7 +124,7 @@ tags:
 ## Work Package 2: Literature Review Expansion & Theoretical Grounding (Week 2)
 
 ### - [ ] Task 2.1: Add Philippine Statutory Speed Limits (RA 4136, JMC 2018-001 & Naga City Ordinance)
-- **Target Section:** Section 2.1.6 (`06 - Drafts/Chapter_2_Theoretical_Background.md`)
+- **Target Section:** Section 2.1.6 (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -137,7 +137,7 @@ tags:
 ---
 
 ### - [ ] Task 2.2: Add Speed-Banding Kinematic Dynamics Review
-- **Target Section:** Section 2.1.6 (`06 - Drafts/Chapter_2_Theoretical_Background.md`)
+- **Target Section:** Section 2.1.6 (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -149,7 +149,7 @@ tags:
 ---
 
 ### - [ ] Task 2.3: Expand 1D-CNN Mathematical Formulation & Structural Theory
-- **Target Section:** Section 2.1.8 (`06 - Drafts/Chapter_2_Theoretical_Background.md`)
+- **Target Section:** Section 2.1.8 (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `Crucial`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -163,7 +163,7 @@ tags:
 ---
 
 ### - [ ] Task 2.4: Add Review on Synthetic Data Generation & Time-Series Augmentation
-- **Target Section:** Section 2.1.11 [NEW] (`06 - Drafts/Chapter_2_Theoretical_Background.md`)
+- **Target Section:** Section 2.1.11 [NEW] (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `Medium`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -175,7 +175,7 @@ tags:
 ---
 
 ### - [ ] Task 2.5: Reorganize Road Surface Anomalies into 4 Consolidated Classes
-- **Target Section:** Section 2.1.1 (`06 - Drafts/Chapter_2_Theoretical_Background.md`)
+- **Target Section:** Section 2.1.1 (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -188,7 +188,7 @@ tags:
 ## Work Package 3: Hardware Transition, Mounting & Power Budget (Week 3)
 
 ### - [ ] Task 3.1: Update Microcontroller Specifications to ESP32-S3
-- **Target Section:** Section 2.2.1 and Section 3.1.3 (`06 - Drafts/Chapter_2_Review_of_Related_Literature.md`)
+- **Target Section:** Section 2.2.1 and Section 3.1.3 (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `Crucial`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -200,7 +200,7 @@ tags:
 ---
 
 ### - [ ] Task 3.2: I²C Bus Reliability & Long-Cable Mitigation
-- **Target Section:** Section 3.2.1 (`Chapter_3_Drafts/`)
+- **Target Section:** Section 3.2.1 (`Manuscript_Drafts/Chapter 3/`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -211,7 +211,7 @@ tags:
 ---
 
 ### - [ ] Task 3.3: Comprehensive Electrical Power Budget & Computation
-- **Target Section:** Section 2.2.5 & Section 3.2.3 (`06 - Drafts/Chapter_2_Review_of_Related_Literature.md`)
+- **Target Section:** Section 2.2.5 & Section 3.2.3 (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -231,7 +231,7 @@ tags:
 ---
 
 ### - [ ] Task 3.4: Enclosure Physical Protection (Remove Waterproofing)
-- **Target Section:** Section 2.2.6 & Section 3.2.2 (`06 - Drafts/Chapter_2_Review_of_Related_Literature.md`)
+- **Target Section:** Section 2.2.6 & Section 3.2.2 (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `Normal`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -244,7 +244,7 @@ tags:
 ## Work Package 4: 1D-CNN Architecture Verification, Ablation & Balancing (Week 3)
 
 ### - [ ] Task 4.1: Verify & Solidify 1D-CNN Architecture (128 Filters & Ablation Plan)
-- **Target Section:** Section 3.1.2 (`Chapter_3_Drafts/`)
+- **Target Section:** Section 3.1.2 (`Manuscript_Drafts/Chapter 3/`)
 - **Priority:** `Crucial`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -265,7 +265,7 @@ tags:
 ---
 
 ### - [ ] Task 4.2: Implement Synthetic Data Augmentation Protocol
-- **Target Section:** Section 3.1.1 & 3.1.2 (`Chapter_3_Drafts/`)
+- **Target Section:** Section 3.1.1 & 3.1.2 (`Manuscript_Drafts/Chapter 3/`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -279,7 +279,7 @@ tags:
 ## Work Package 5: Web Application Re-engineering (Week 4)
 
 ### - [ ] Task 5.1: Remove Priority Matrix & De-emphasize DBSCAN
-- **Target Section:** Section 2.1.10 & Section 3.1.5 (`Chapter_3_Drafts/`)
+- **Target Section:** Section 2.1.10 & Section 3.1.5 (`Manuscript_Drafts/Chapter 3/`)
 - **Priority:** `Crucial`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -290,7 +290,7 @@ tags:
 ---
 
 ### - [ ] Task 5.2: Redesign as Accessible Web App with Driver Alert Navigation
-- **Target Section:** Section 3.1.5 (`Chapter_3_Drafts/`)
+- **Target Section:** Section 3.1.5 (`Manuscript_Drafts/Chapter 3/`)
 - **Priority:** `Crucial`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -311,7 +311,7 @@ tags:
 ## Work Package 6: Literature Review Expansion & Synthesis Matrix (Week 2/4)
 
 ### - [ ] Task 6.1: Add Recent & Pertinent Related Studies
-- **Target Section:** Section 2.3 (`06 - Drafts/Chapter_2_Review_of_Related_Literature.md`)
+- **Target Section:** Section 2.3 (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -328,7 +328,7 @@ tags:
 ---
 
 ### - [ ] Task 6.2: Construct the Comprehensive Synthesis Matrix Table
-- **Target Section:** Section 2.3.5 (`06 - Drafts/Chapter_2_Review_of_Related_Literature.md`)
+- **Target Section:** Section 2.3.5 (`Manuscript_Drafts/Chapter 2/`)
 - **Priority:** `Crucial`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -342,7 +342,7 @@ tags:
 ## Work Package 7: Chapter 3 Methodology Revisions & Validation Benchmarks (Week 4)
 
 ### - [ ] Task 7.1: Update System Model & Implementation Diagrams
-- **Target Section:** Section 3.1 (`Chapter_3_Drafts/`)
+- **Target Section:** Section 3.1 (`Manuscript_Drafts/Chapter 3/`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -355,7 +355,7 @@ tags:
 ---
 
 ### - [ ] Task 7.2: Update Bill of Materials (BOM) & Software Breakdown
-- **Target Section:** Section 3.3 (`Chapter_3_Drafts/`)
+- **Target Section:** Section 3.3 (`Manuscript_Drafts/Chapter 3/`)
 - **Priority:** `Normal`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -366,7 +366,7 @@ tags:
 ---
 
 ### - [ ] Task 7.3: Update Field Testing & Quantitative Performance Benchmarks
-- **Target Section:** Section 3.5 (`Chapter_3_Drafts/`)
+- **Target Section:** Section 3.5 (`Manuscript_Drafts/Chapter 3/`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
@@ -383,7 +383,7 @@ tags:
 ---
 
 ### - [ ] Task 7.4: Master Reference & Bibliography Synchronization
-- **Target Section:** References Section (`05 - Research Papers/Master_Project_References.md`)
+- **Target Section:** References Section (`Manuscript_Drafts/Unified_References.md`)
 - **Priority:** `High`
 - **Assignee:** `[ ] John  [ ] Matt  [ ] Manuel`
 - **Actions Required:**
