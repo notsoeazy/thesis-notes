@@ -22,9 +22,9 @@
 
 [4] G. Loprencipe and P. Zoccali, "Use of accelerometers in mobile devices to evaluate traffic-induced vibrations on road pavements," *Applied Sciences*, vol. 7, no. 6, Art. no. 629, Jun. 2017. doi: 10.3390/app7060629.
 
-[5] United Nations, "Goal 9: Build resilient infrastructure, promote inclusive and sustainable industrialization and foster innovation," Sustainable Development Goals Knowledge Platform, 2015. [Online]. Available: https://sdgs.un.org/goals/goal9
+[5] [CHAPTER 1 ONLY / UNUSED IN CH2] United Nations, "Goal 9: Build resilient infrastructure, promote inclusive and sustainable industrialization and foster innovation," Sustainable Development Goals Knowledge Platform, 2015. [Online]. Available: https://sdgs.un.org/goals/goal9
 
-[6] United Nations, "Goal 11: Make cities and human settlements inclusive, safe, resilient and sustainable," Sustainable Development Goals Knowledge Platform, 2015. [Online]. Available: https://sdgs.un.org/goals/goal11
+[6] [CHAPTER 1 ONLY / UNUSED IN CH2] United Nations, "Goal 11: Make cities and human settlements inclusive, safe, resilient and sustainable," Sustainable Development Goals Knowledge Platform, 2015. [Online]. Available: https://sdgs.un.org/goals/goal11
 
 [7] *Standard Practice for Roads and Parking Lots Pavement Condition Index Surveys*, ASTM Standard D6433-20, ASTM International, West Conshohocken, PA, USA, 2020. doi: 10.1520/D6433-20.
 
@@ -40,7 +40,7 @@
 
 [13] P. M. Harikrishnan and V. P. Gopi, "Vehicle vibration signal processing for road surface monitoring," *IEEE Sensors Journal*, vol. 17, no. 16, pp. 5192–5197, Aug. 2017. doi: 10.1109/JSEN.2017.2719865.
 
-[14] J. M. Celaya-Padilla et al., "Deep learning on inertial sequences for automated pavement distress classification," *IEEE Transactions on Intelligent Transportation Systems*, vol. 24, no. 8, pp. 8912–8924, Aug. 2023. doi: 10.1109/TITS.2023.3265412.
+[14] [OBSOLETE / PENDING REPLACEMENT] J. M. Celaya-Padilla et al., "Deep learning on inertial sequences for automated pavement distress classification," *IEEE Transactions on Intelligent Transportation Systems*, vol. 24, no. 8, pp. 8912–8924, Aug. 2023. doi: 10.1109/TITS.2023.3265412. *(Note: Non-existent DOI/title; flagged for replacement).*
 
 [15] B. Hofmann-Wellenhof, H. Lichtenegger, and J. Collins, *Global Positioning System: Theory and Practice*, 5th ed. Vienna, Austria: Springer-Verlag, 2001.
 
@@ -56,9 +56,9 @@
 
 [21] M. Ester, H.-P. Kriegel, J. Sander, and X. Xu, "A density-based algorithm for discovering clusters in large spatial databases with noise," in *Proc. 2nd Int. Conf. Knowledge Discovery and Data Mining (KDD '96)*, Portland, OR, USA, 1996, pp. 226–231.
 
-[22] M. Al-Sabbagh et al., "Spatial clustering and verification of crowdsensed road anomalies using machine learning," *IEEE Access*, vol. 11, pp. 45120–45133, 2023. doi: 10.1109/ACCESS.2023.3273180.
+[22] [OBSOLETE / PENDING REPLACEMENT] M. Al-Sabbagh et al., "Spatial clustering and verification of crowdsensed road anomalies using machine learning," *IEEE Access*, vol. 11, pp. 45120–45133, 2023. doi: 10.1109/ACCESS.2023.3273180. *(Note: Non-existent DOI/title; flagged for replacement).*
 
-[23] S. Sattar et al., "Integration of vehicular vibration sensors with municipal GIS platforms for automated road roughness heatmapping," *Journal of Modern Transportation & Infrastructure*, vol. 32, no. 2, pp. 145–160, 2024. doi: 10.1007/s42421-024-0012-8.
+[23] [OBSOLETE / PENDING REPLACEMENT] S. Sattar et al., "Integration of vehicular vibration sensors with municipal GIS platforms for automated road roughness heatmapping," *Journal of Modern Transportation & Infrastructure*, vol. 32, no. 2, pp. 145–160, 2024. doi: 10.1007/s42421-024-0012-8. *(Note: Non-existent DOI/title/journal; flagged for replacement).*
 
 [24] TDK InvenSense, "ICM-20948 Automotive/Industrial 9-Axis MotionTracking Device Product Specification," Document DS-000189, Rev. 1.3, San Jose, CA, USA, 2017.
 
