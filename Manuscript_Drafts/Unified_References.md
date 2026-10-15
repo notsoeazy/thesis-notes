@@ -4,9 +4,9 @@
 > *Deduplicated, standardized, and globally sequenced in formal IEEE citation format.*
 
 ## Bibliography Summary Statistics
-- **Total Canonical Sources:** 45 unique bibliographic entries
+- **Total Canonical Sources:** 52 unique bibliographic entries
 - **Chapter 1 Sources:** 6 sources (Standardized from APA to IEEE; global indices `[1]`–`[6]`)
-- **Chapter 2 Sources:** 30 sources (Global indices `[7]`–`[36]`)
+- **Chapter 2 Sources:** 37 sources (Global indices `[7]`–`[36]`, `[46]`–`[52]`)
 - **Chapter 3 Sources:** 27 sources (18 shared cross-chapter citations + 9 unique methodology citations; global indices `[7]`, `[11]`, `[13]`, `[14]`, `[16]`, `[18]`, `[19]`, `[20]`, `[21]`, `[22]`, `[23]`, `[24]`, `[25]`, `[28]`, `[29]`, `[30]`, `[34]`, `[36]`, and `[37]`–`[45]`)
 - **Cross-Chapter Shared Sources:** 18 shared references between Chapter 2 and Chapter 3
 
@@ -103,3 +103,17 @@
 [44] *Mechanical Vibration and Shock — Evaluation of Human Exposure to Whole-Body Vibration — Part 1: General Requirements*, ISO Standard 2631-1:1997, International Organization for Standardization, Geneva, Switzerland, 1997.
 
 [45] R. W. Sinnott, "Virtues of the Haversine," *Sky and Telescope*, vol. 68, no. 2, p. 159, 1984.
+
+[46] E. Raslan, M. F. Alrahmawy, Y. A. Mohammed, and A. S. Tolba, "Evaluation of data representation techniques for vibration based road surface condition classification," *Scientific Reports*, vol. 14, art. no. 11620, May 2024. doi: 10.1038/s41598-024-61757-1.
+
+[47] Republic of the Philippines, *An Act to Compile the Laws Relative to Land Transportation and Traffic Rules, to Create a Land Transportation Commission and for Other Purposes (Land Transportation and Traffic Code)*, Republic Act No. 4136, Jun. 20, 1964.
+
+[48] Department of Transportation (DOTr), Department of Public Works and Highways (DPWH), and Department of the Interior and Local Government (DILG), *Guidelines and Standards for the Classifications of Roads, Setting of Speed Limits under Republic Act No. 4136, and Collection of Road Crash Data*, Joint Memorandum Circular No. 2018-001, Jan. 17, 2018.
+
+[49] City Government of Naga, *An Ordinance Prescribing Speed Limits for All Types of Motor Vehicles Traversing within the Territorial Jurisdiction of the City of Naga, Providing Penalties for Violations Thereof, and for Other Purposes (The Naga City Speed Limit Ordinance)*, Ordinance No. 2019-099, Sangguniang Panlungsod, Naga City, Camarines Sur, Philippines, Dec. 2019.
+
+[50] G. Alessandroni, A. Carini, L. Lattanzi, V. Freschi, and E. Lattanzi, "A study on the relationship between vehicle speed and acceleration peaks for road anomaly detection," in *Proc. 2017 IEEE International Conference on Smart Computing (SMARTCOMP)*, Hong Kong, 2017, pp. 1–6. doi: 10.1109/SMARTCOMP.2017.7946995.
+
+[51] *Mechanical Vibration — Road Surface Profiles — Reporting of Measured Data*, ISO Standard 8608:2016, International Organization for Standardization, Geneva, Switzerland, 2016.
+
+[52] H. Bulut, H. Karacali, and C. Karahan, "A lightweight IMU-only pipeline for road hazard detection," in *Proc. 9th Int. Symp. Multidisciplinary Studies and Innovative Technologies (ISMSIT)*, Ankara, Turkey, 2025, pp. 1–6.

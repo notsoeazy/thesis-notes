@@ -49,6 +49,8 @@ Mohan, P., Padmanabhan, V. N., & Ramjee, R. (2008). Nericell: Rich monitoring of
 
 Ramana Reddy, V., et al. (2025). IoT-based pothole detection system using ultrasonic and vibration sensor fusion. *Journal of Embedded Systems and Telematics, 12*(1), 45–56.
 
+Raslan, E., Alrahmawy, M. F., Mohammed, Y. A., & Tolba, A. S. (2024). Evaluation of data representation techniques for vibration based road surface condition classification. *Scientific Reports, 14*, Article 11620. https://doi.org/10.1038/s41598-024-61757-1
+
 Sattar, S., et al. (2024). Integration of vehicular vibration sensors with municipal GIS platforms for automated road roughness heatmapping. *Journal of Modern Transportation & Infrastructure, 32*(2), 145–160. https://doi.org/10.1007/s42421-024-0012-8
 
 Shawn, H., et al. (2023). TinyML for microcontrollers: Edge computing applications in structural health and vibration monitoring. *IEEE Embedded Systems Letters, 15*(3), 88–92. https://doi.org/10.1109/LES.2023.3241560
