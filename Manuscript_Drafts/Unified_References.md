@@ -117,3 +117,7 @@
 [51] *Mechanical Vibration — Road Surface Profiles — Reporting of Measured Data*, ISO Standard 8608:2016, International Organization for Standardization, Geneva, Switzerland, 2016.
 
 [52] H. Bulut, H. Karacali, and C. Karahan, "A lightweight IMU-only pipeline for road hazard detection," in *Proc. 9th Int. Symp. Multidisciplinary Studies and Innovative Technologies (ISMSIT)*, Ankara, Turkey, 2025, pp. 1–6.
+
+[53] Department of Public Works and Highways (DPWH), *Design Guidelines, Criteria and Standards (DGCS), Volume 4: Highway Design*, Manila, Philippines: DPWH, 2015.
+
+[54] Department of Public Works and Highways (DPWH), *Highway Safety Design Standards, Part 2: Road Signs and Pavement Markings Manual*, Manila, Philippines: DPWH, 2012.
